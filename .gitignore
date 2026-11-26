@@ -147,3 +147,20 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# dependencies and build output
+node_modules/
+build/
+dist/
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
