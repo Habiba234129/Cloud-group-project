@@ -1,0 +1,21 @@
+{
+"Version": "2012-10-17"
+,
+"Statement": [
+{ "Sid": "Notifications","Effect": "Allow","Action": ["dynamodb:PutItem","dynamodb:Query","dynamodb:UpdateItem"],
+"Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/G27Notifications" },
+
+{ "Sid": "AuditAppendOnly","Effect": "Allow","Action": ["dynamodb:PutItem"],
+"Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/G27AuditLog" },
+
+{ "Sid": "OwnSecretsOnly","Effect": "Allow","Action": ["secretsmanager:GetSecretValue"],"Resource": [
+"arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/approvals-*",
+"arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/jwt-secret-*" ] },
+
+{ "Sid": "Logs","Effect": "Allow","Action": ["logs:CreateLogGroup","logs:CreateLogStream","logs:PutLogEvents"],
+"Resource": "arn:aws:logs:us-east-1:000000000000:log-group:/aws/lambda/g27-approvals-fn:*" },
+
+{ "Sid": "PublishApprovalEvents","Effect": "Allow","Action": "events:PutEvents",
+"Resource": "arn:aws:events:us-east-1:000000000000:event-bus/g27-event-bus" }
+]
+}

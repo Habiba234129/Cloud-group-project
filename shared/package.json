@@ -1,8 +1,6 @@
 {
-"name": "@g27/shared"
-,
-"version": "1.0.0"
-,
+"name": "@g27/shared",
+"version": "1.0.0",
 "private": true,
 "dependencies": {
 "@aws-sdk/client-dynamodb": "^3.700.0",
