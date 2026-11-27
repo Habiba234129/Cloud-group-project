@@ -1,5 +1,5 @@
 const r = require('express').Router();
-const c = require('../controllers/approvalsController');
+const c = require('../controllers/approvalController');
 const {requireRole} = require('@g27/shared/roles');
 r.get('/', requireRole('manager','finance'), c.queue); // GET /api/approvals
 r.post('/:id/decision', requireRole('manager','finance'), c.decide); // POST /api/approvals/:id/decision
