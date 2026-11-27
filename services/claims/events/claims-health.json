@@ -1,0 +1,9 @@
+{
+  "httpMethod": "GET",
+  "path": "/api/health",
+  "headers": { "accept": "application/json" },
+  "queryStringParameters": null,
+  "body": null,
+  "isBase64Encoded": false,
+  "requestContext": { "path": "/api/health", "httpMethod": "GET" }
+}
