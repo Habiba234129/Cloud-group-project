@@ -50,7 +50,7 @@ async function decide(claimId, user, { action, comment: rawComment }) {
         const dec = await db.query('INSERT INTO decisions (claim_id, approver_id, action, comment, round) VALUES ($1,$2,$3,$4,$5, $6) RETURNING *', [claimId, user.id, stage, action, comment || null, claim.round]);
         await db.query('COMMIT');
 
-        await notify(claim.employee_id, claimId, next.toUpperCase(), 'Your claim is now ${next.replace('_',' ')}');
+        await notify(claim.employee_id, claimId, next.toUpperCase(), `Your claim is now ${next.replace('_',' ')}`);
         await audit(user.id, 'APPROVAL_DECISION', { claimId, action, stage });
         await publish('g27.approvals', 'ClaimDecided', { claimId, action, stage, approverId: user.id, newStatus: next });
         return dec.rows[0];
