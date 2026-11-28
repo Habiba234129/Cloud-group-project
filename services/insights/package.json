@@ -1,0 +1,14 @@
+{
+  "name": "@g27/insights",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node --env-file=../../.env server.js"
+  },
+  "dependencies": {
+    "@g27/shared": "1.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "serverless-http": "^3.2.0"
+  }
+}
