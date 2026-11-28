@@ -1,4 +1,4 @@
-// frontend/js/claim.js (Habiba, Claims): one claim, its items and receipts, plus submit / withdraw / upload.
+// frontend/js/claim.js (Habiba, Claims): one claim, its items and receipts, plus submit / withdraw / upload / download.
 // Rule: every value from the API goes in with textContent, never innerHTML.
 const $ = (s) => document.querySelector(s);
 const me = currentUser();
@@ -24,6 +24,23 @@ function badge(text, extra = '') {
 async function errorText(res) {
   const data = await res.json().catch(() => ({}));
   return (data.error && data.error.message) || 'Something went wrong. Try again.';
+}
+
+// Download one receipt. The API checks ownership; the file arrives as base64 and is saved from memory.
+async function downloadReceipt(r) {
+  const res = await api('claims', `/api/claims/${encodeURIComponent(claimId)}/receipts/${encodeURIComponent(r.id)}`);
+  if (!res.ok) return showMessage(await errorText(res));
+  const { receipt } = await res.json();
+  const bytes = Uint8Array.from(atob(receipt.dataBase64), (c) => c.charCodeAt(0));
+  const ext = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg' }[receipt.mimeType] || 'bin';
+  const url = URL.createObjectURL(new Blob([bytes], { type: receipt.mimeType }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `receipt-${receipt.sha256.slice(0, 12)}.${ext}`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 async function load() {
@@ -53,7 +70,7 @@ async function load() {
   $('#btn-submit').classList.toggle('hidden', !editable);
   $('#btn-withdraw').classList.toggle('hidden', claim.status !== 'submitted');
   $('#upload-box').classList.toggle('hidden', !editable);
-    $('#edit-link').classList.toggle('hidden', !editable);
+  $('#edit-link').classList.toggle('hidden', !editable);
   $('#edit-link').href = `claim-new.html?id=${encodeURIComponent(claimId)}`;
 
   const body = $('#items');
@@ -77,7 +94,12 @@ async function load() {
   if (!receipts.length) { const li = document.createElement('li'); li.textContent = 'No receipts yet.'; list.appendChild(li); }
   for (const r of receipts) {
     const li = document.createElement('li');
-    li.textContent = `${r.mime_type}, ${r.size_bytes} bytes, fingerprint ${r.sha256.slice(0, 12)}…, uploaded ${new Date(r.uploaded_at).toLocaleString()}`;
+    li.textContent = `${r.mime_type}, ${r.size_bytes} bytes, fingerprint ${r.sha256.slice(0, 12)}…, uploaded ${new Date(r.uploaded_at).toLocaleString()} `;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Download';
+    btn.addEventListener('click', () => downloadReceipt(r));
+    li.appendChild(btn);
     list.appendChild(li);
   }
 }

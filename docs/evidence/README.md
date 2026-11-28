@@ -62,3 +62,5 @@
 | 58 | Frontend edit form: the claim's current values load into the form (draft or returned claims only) | test-58-frontend-edit-form.png |
 | 59 | After saving an edit the claim page shows the new values and a "Changes saved." message | test-59-frontend-claim-edited.png |
 | 60 | Submitting a claim notifies Approvals (best effort): the submit succeeds even when `g27-approvals-fn` is not deployed, and the failure is only logged | test-60-submit-notify-approvals.png |
+| 60 | Owner downloads their receipt: ownership checked in Neon, file read from the private bucket, fingerprint verified (200) | test-60-receipt-download.png |
+| 61 | Another employee tries to download someone else's receipt: 404, same answer as a receipt that does not exist | test-61-other-employee-receipt-download-404.png |
