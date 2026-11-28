@@ -39,3 +39,7 @@
 | 35 | Submitting the same claim twice is refused: 409 WRONG_STATE (no double submit) | test-35-double-submit-409.png |
 | 36 | Another employee tries to withdraw someone else's claim: 404 | test-36-other-employee-withdraw-404.png |
 | 37 | Owner withdraws a submitted claim: status withdrawn | test-37-claim-withdrawn.png |
+| 38 | Idempotency-Key: first create request runs normally (201) | test-38-idempotent-first-request.png |
+| 39 | Same request and key repeated: same claim returned with idempotent-replay header, no second claim created | test-39-idempotent-replay.png |
+| 40 | Audit trail: one tamper-resistant DynamoDB record per action (who, what, which claim, when); replays add nothing | test-40-audit-trail.png |
+| 41 | Submit repeated with the same key returns the first answer (200), not an error; submitted once | test-41-submit-replay-same-answer.png |
