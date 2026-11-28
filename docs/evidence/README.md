@@ -12,3 +12,4 @@
 | 8 | Ownership check | emp-2 reads emp-1's claim | Owner gets 200, the other employee gets 404 | Pass | test-08-ownership-404.png |
 | 9 | Role check | A manager token on an employee-only route | 403 FORBIDDEN | Pass | test-09-wrong-role-403.png |
 | 10 | Token integrity | A token with a changed signature | 401 Invalid or expired token | Pass | test-10-tampered-token-401.png |
+| 11 | Claims connects to Neon as its own limited user | Read the secret from Secrets Manager and ran a query | Connected as g27_claims | Pass | test-11-neon-connection-g27-claims.png |
