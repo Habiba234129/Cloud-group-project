@@ -1,4 +1,4 @@
-// The Express app: middleware + routes (the same app as Labs 4 and 5).
+// The Express app: middleware + routes of the Claims service.
 // It does NOT start a server. Two files use it:
 //   server.js  -> runs it on your PC (npm run dev)
 //   lambda.js  -> runs it on AWS Lambda
@@ -6,18 +6,17 @@ require('dotenv').config({ quiet: true });
 
 const express = require('express');
 const cors = require('cors');
-const issueRoutes = require('./routes/issues');
 const claimRoutes = require('./routes/claims');
 
 const app = express();
 
-// Log every request
+// Log every request (method and path only, never bodies or tokens)
 app.use((req, res, next) => {
   console.log(`${new Date().toISOString()} ${req.method} ${req.originalUrl}`);
   next();
 });
 
-// Lab 5: allowed frontend origins come from .env (comma-separated)
+// Allowed frontend origins come from the environment (comma-separated)
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:8080')
   .split(',')
   .map((origin) => origin.trim());
@@ -29,9 +28,9 @@ app.use(cors({
 // Parse JSON bodies
 app.use(express.json({ limit: '3mb' }));
 
-// Lab 7: some API Gateway emulators hand Lambda the body as raw bytes or base64 text
-// (for example for PATCH). serverless-http then leaves it as a Buffer/string that
-// express.json() skipped, and req.body.status is undefined. Turn it into an object here.
+// Some API Gateway emulators hand Lambda the body as raw bytes or base64 text.
+// serverless-http then leaves it as a Buffer/string that express.json() skipped.
+// Turn it into an object here.
 app.use((req, res, next) => {
   if (Buffer.isBuffer(req.body) || typeof req.body === 'string') {
     const text = req.body.toString('utf8').trim();
@@ -50,16 +49,16 @@ app.use((req, res, next) => {
   next();
 });
 
-// Friendly root route: opening the API's Vercel URL in a browser shows where to go
+// Root route: tells a person who opens the API in a browser where to go
 app.get('/', (req, res) => {
   res.status(200).json({
-    name: 'Cloud Issue Tracker API',
-    endpoints: ['/api/health', '/api/issues']
+    name: 'Claims API',
+    endpoints: ['/api/health', '/api/claims']
   });
 });
 
 // Health check: proves the deployment is running without touching the database.
-// Lab 7: AWS sets AWS_LAMBDA_FUNCTION_NAME inside every Lambda function,
+// AWS sets AWS_LAMBDA_FUNCTION_NAME inside every Lambda function,
 // so runtime is "lambda" in the cloud and "pc" on your laptop.
 app.get('/api/health', (req, res) => {
   const runtime = process.env.AWS_LAMBDA_FUNCTION_NAME ? 'lambda' : 'pc';
@@ -67,9 +66,9 @@ app.get('/api/health', (req, res) => {
     environment: process.env.NODE_ENV || 'development', runtime });
 });
 
-// Issue routes (GET, POST, PATCH)
-app.use('/api/issues', issueRoutes);
+// Claim routes (login and employee role required)
 app.use('/api/claims', claimRoutes);
+
 // Route not found
 app.use((req, res) => {
   res.status(404).json({

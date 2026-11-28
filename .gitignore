@@ -165,10 +165,10 @@ dist/
 .DS_Store
 Thumbs.db
 
-//zip is 11 MB and is rebuilt every time
-services/*/build/
-services/*/lambda.zipfrontend/dev-login.html
+# zip is 11 MB and is rebuilt every time
 services/*/build/
 services/*/lambda.zip
+tests/.env
 frontend/dev-login.html
+scripts/dev-login.js
 scripts/dev-login.js

@@ -9,6 +9,10 @@ app.disable('x-powered-by');
 app.use(securityHeaders);
 const origins = (process.env.CORS_ORIGINS || '').split(',');app.use(cors({ origin: origins, methods: ['GET','POST','PATCH'] }));
 app.use(express.json({ limit: '10kb' }));
+app.use((req, res, next) =>               // non-JSON bodies → 415
+  ['POST', 'PATCH'].includes(req.method) && !req.is('application/json')
+    ? res.status(415).json({ error: { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Use JSON' } })
+    : next());
 app.use((req, res, next) => {// non-JSON bodies → 415
 if (Buffer.isBuffer(req.body)) {
     if (req.body.length > 10240) 
