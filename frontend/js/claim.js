@@ -53,6 +53,8 @@ async function load() {
   $('#btn-submit').classList.toggle('hidden', !editable);
   $('#btn-withdraw').classList.toggle('hidden', claim.status !== 'submitted');
   $('#upload-box').classList.toggle('hidden', !editable);
+    $('#edit-link').classList.toggle('hidden', !editable);
+  $('#edit-link').href = `claim-new.html?id=${encodeURIComponent(claimId)}`;
 
   const body = $('#items');
   body.replaceChildren();
@@ -120,4 +122,6 @@ $('#btn-upload').addEventListener('click', upload);
 
 if (!me) goLogin();
 else if (!claimId) window.location.href = 'claims.html';
-else load();
+else load().then(() => {
+  if (new URLSearchParams(location.search).get('saved')) showMessage('Changes saved.', 'ok');
+});

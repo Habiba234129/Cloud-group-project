@@ -59,3 +59,5 @@
 | 55 | Owner edits a draft: items replaced in one transaction, totals recalculated on the server (450.00) | test-55-claim-edited.png |
 | 56 | Another employee tries to edit someone else's claim: 404 | test-56-other-employee-edit-404.png |
 | 57 | Editing a submitted claim is refused: 409 WRONG_STATE | test-57-edit-submitted-claim-409.png |
+| 58 | Frontend edit form: the claim's current values load into the form (draft or returned claims only) | test-58-frontend-edit-form.png |
+| 59 | After saving an edit the claim page shows the new values and a "Changes saved." message | test-59-frontend-claim-edited.png |
