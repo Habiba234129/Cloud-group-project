@@ -11,7 +11,7 @@
       "Sid": "ReadOnlyDbSecretForOwnershipCheck",
       "Effect": "Allow",
       "Action": "secretsmanager:GetSecretValue",
-      "Resource": "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/claims-db-ro*"
+      "Resource": "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/claims*"
     },
     {
       "Sid": "WriteOwnLogsOnly",
