@@ -54,3 +54,8 @@
 | 50 | Frontend claim detail page: items, flags, status, receipts, and only the buttons the status allows | test-50-frontend-claim-detail.png |
 | 51 | Receipt uploaded from the browser: stored in S3, listed with its fingerprint | test-51-frontend-receipt-uploaded.png |
 | 52 | A fake receipt uploaded from the browser is rejected (only PDF, PNG, JPEG accepted) | test-52-frontend-fake-receipt-rejected.png |
+| 53 | Submit from the browser: status becomes submitted; edit and upload controls disappear, Withdraw appears | test-53-frontend-claim-submitted.png |
+| 54 | Withdraw from the browser: status becomes withdrawn, no actions left | test-54-frontend-claim-withdrawn.png |
+| 55 | Owner edits a draft: items replaced in one transaction, totals recalculated on the server (450.00) | test-55-claim-edited.png |
+| 56 | Another employee tries to edit someone else's claim: 404 | test-56-other-employee-edit-404.png |
+| 57 | Editing a submitted claim is refused: 409 WRONG_STATE | test-57-edit-submitted-claim-409.png |

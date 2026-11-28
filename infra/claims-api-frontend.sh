@@ -9,5 +9,5 @@ if ! aws apigatewayv2 get-stage --api-id "$API_ID" --stage-name prod > /dev/null
   echo "stage prod created"
 fi
 
-aws apigatewayv2 update-api --api-id "$API_ID" --cors-configuration "{\"AllowOrigins\":[\"$ORIGIN\"],\"AllowMethods\":[\"GET\",\"POST\",\"OPTIONS\"],\"AllowHeaders\":[\"authorization\",\"content-type\",\"idempotency-key\"],\"MaxAge\":300}" > /dev/null
+aws apigatewayv2 update-api --api-id "$API_ID" --cors-configuration "{\"AllowOrigins\":[\"$ORIGIN\"],\"AllowMethods\":[\"GET\",\"POST\",\"PUT\",\"OPTIONS\"],\"AllowHeaders\":[\"authorization\",\"content-type\",\"idempotency-key\"],\"MaxAge\":300}" > /dev/null
 echo "CORS set for $ORIGIN"
