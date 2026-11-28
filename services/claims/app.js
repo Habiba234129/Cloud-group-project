@@ -7,6 +7,7 @@ require('dotenv').config({ quiet: true });
 const express = require('express');
 const cors = require('cors');
 const issueRoutes = require('./routes/issues');
+const claimRoutes = require('./routes/claims');
 
 const app = express();
 
@@ -26,7 +27,7 @@ app.use(cors({
 }));
 
 // Parse JSON bodies
-app.use(express.json());
+app.use(express.json({ limit: '3mb' }));
 
 // Lab 7: some API Gateway emulators hand Lambda the body as raw bytes or base64 text
 // (for example for PATCH). serverless-http then leaves it as a Buffer/string that
@@ -68,7 +69,7 @@ app.get('/api/health', (req, res) => {
 
 // Issue routes (GET, POST, PATCH)
 app.use('/api/issues', issueRoutes);
-
+app.use('/api/claims', claimRoutes);
 // Route not found
 app.use((req, res) => {
   res.status(404).json({

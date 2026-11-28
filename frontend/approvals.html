@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Approvals | G27 Expense Claims</title>
+  <link rel="stylesheet" href="css/approvals.css">
+</head>
+<body>
+  <nav>
+    <a href="claims.html">My claims</a>
+    <a href="approvals.html">Approvals</a>
+    <a href="policy.html">Category limits</a>
+    <span class="spacer"></span>
+    <button id="bell" type="button">🔔 <span id="bell-count">0</span></button>
+    <ul id="bell-list" class="hidden"></ul>
+  </nav>
+  <main>
+    <h1>Approval queue</h1>
+    <div id="msg" class="msg"></div>
+    <table>
+      <thead><tr><th>Title</th><th>Employee</th><th>Amount (EGP)</th><th>Policy</th><th>Round</th><th>Status</th><th></th></tr></thead>
+      <tbody id="queue"></tbody>
+    </table>
+    <p id="empty" class="hidden">Nothing waiting for you.</p>
+
+    <section id="detail" class="panel hidden">
+      <h2 id="d-title"></h2>
+      <div id="decide-box">
+        <label for="comment">Comment (required for Return, Reject, and approving an over-limit claim)</label>
+        <textarea id="comment" maxlength="500" rows="3"></textarea>
+        <button id="btn-approve" type="button">Approve</button>
+        <button id="btn-return" type="button">Return</button>
+        <button id="btn-reject" type="button">Reject</button>
+      </div>
+      <div id="reimburse-box" class="hidden">
+        <h3>Reimburse</h3>
+        <label for="ref">Payment reference (A–Z, 0–9, dash)</label>
+        <input id="ref" maxlength="30" placeholder="TRX-2026-0001">
+        <label for="paid">Paid on</label>
+        <input id="paid" type="date">
+        <button id="btn-reimburse" type="button">Mark as reimbursed</button>
+      </div>
+      <h3>Decision history</h3>
+      <ul id="history"></ul>
+    </section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/approvals.js"></script>
+</body>
+</html>

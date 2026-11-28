@@ -1,0 +1,22 @@
+body { font-family: Arial, sans-serif; margin: 0; background: #f6f7fb; color: #1d2433; }
+nav { display: flex; gap: 16px; align-items: center; padding: 12px 20px; background: #1d2433; }
+nav a { color: #fff; text-decoration: none; }
+nav .spacer { flex: 1; }
+main { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #e3e6ee; text-align: left; }
+tr.selected { background: #eef3ff; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #e3e6ee; }
+.badge.over { background: #ffe1e1; color: #a40000; }
+.panel { background: #fff; padding: 16px; margin-top: 16px; border: 1px solid #e3e6ee; }
+textarea, input { width: 100%; box-sizing: border-box; padding: 6px; margin: 4px 0 10px; }
+button { padding: 6px 14px; margin-right: 6px; cursor: pointer; }
+.msg { padding: 10px; margin: 10px 0; display: none; }
+.msg.error { display: block; background: #ffe1e1; }
+.msg.ok { display: block; background: #e1f7e6; }
+.hidden { display: none; }
+#bell { position: relative; background: none; border: 0; color: #fff; font-size: 18px; }
+#bell-count { background: #d33; color: #fff; border-radius: 9px; font-size: 11px; padding: 1px 6px; }
+#bell-list { position: absolute; right: 20px; top: 48px; width: 320px; background: #fff; border: 1px solid #ccc; list-style: none; margin: 0; padding: 0; z-index: 10; }
+#bell-list li { padding: 8px; border-bottom: 1px solid #eee; cursor: pointer; }
+#bell-list li.unread { font-weight: bold; }

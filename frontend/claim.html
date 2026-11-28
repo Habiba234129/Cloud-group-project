@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Claim | G27 Expense Claims</title>
+  <link rel="stylesheet" href="css/approvals.css">
+  <link rel="stylesheet" href="css/claims.css">
+</head>
+<body>
+  <nav>
+    <a href="claims.html">My claims</a>
+    <a href="approvals.html">Approvals</a>
+    <a href="policy.html">Category limits</a>
+    <span class="spacer"></span>
+    <button id="bell" type="button">🔔 <span id="bell-count">0</span></button>
+    <ul id="bell-list" class="hidden"></ul>
+  </nav>
+  <main>
+    <p><a href="claims.html">&larr; Back to my claims</a></p>
+    <h1 id="title">Claim</h1>
+    <div id="msg" class="msg"></div>
+
+    <section id="summary" class="panel hidden">
+      <p>Status: <span id="status" class="badge"></span> <span id="policy" class="badge"></span></p>
+      <p id="amounts"></p>
+      <p id="fx"></p>
+      <button id="btn-submit" type="button" class="hidden">Submit for approval</button>
+      <button id="btn-withdraw" type="button" class="hidden">Withdraw</button>
+      <a id="edit-link" class="hidden" href="#">Edit claim</a>
+    </section>
+
+    <h2>Items</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Amount (EGP)</th><th>Flags</th></tr></thead>
+      <tbody id="items"></tbody>
+    </table>
+
+    <h2>Receipts</h2>
+    <ul id="receipts"></ul>
+    <section id="upload-box" class="panel hidden">
+      <label for="file">Add a receipt (PDF, PNG or JPEG, max 2 MB)</label>
+      <input id="file" type="file" accept="application/pdf,image/png,image/jpeg">
+      <button id="btn-upload" type="button">Upload</button>
+    </section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/claim.js"></script>
+</body>
+</html>

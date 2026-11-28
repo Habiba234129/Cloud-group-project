@@ -1,0 +1,22 @@
+const express = require('express');
+const { requireAuth, requireRole } = require('../middleware/auth');
+const { idempotent } = require('../services/idempotency');
+const { listMine, create, edit, getOne, submit, withdraw, uploadReceipt, listReceipts, categories } = require('../controllers/claims');
+
+const router = express.Router();
+
+// Every claims route needs a login and the employee role.
+router.use(requireAuth, requireRole('employee'));
+router.get('/', listMine);
+router.get('/categories', categories);   // must stay above '/:id'
+router.get('/:id', getOne);
+router.get('/:id/receipts', listReceipts);
+
+// Actions that change data accept an Idempotency-Key header.
+router.post('/', idempotent, create);
+router.put('/:id', idempotent, edit);
+router.post('/:id/submit', idempotent, submit);
+router.post('/:id/withdraw', idempotent, withdraw);
+router.post('/:id/receipts', idempotent, uploadReceipt);
+
+module.exports = router;

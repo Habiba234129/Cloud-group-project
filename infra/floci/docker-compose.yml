@@ -1,0 +1,9 @@
+# Floci: free local copy of AWS on port 4566 (used in Lab 07/08)
+services:
+  floci:
+    image: floci/floci:latest
+    container_name: floci
+    ports:
+      - "4566:4566"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # Floci runs Lambda functions as Docker containers

@@ -14,7 +14,7 @@ function stageFor(claim, user) {
         }
         return 'manager';
     }
-    if (claim.status ==='manager_approved' || (claim.status ==='submitted' && claim.routing === 'finance')) {
+    if (claim.status ==='manager_approved' || (claim.status ==='submitted' && claim.routing === 'finance_only')) {
         if (user.role !== 'finance') {
             throw httpError(403,'FINANCE_ONLY','Only the finance team can access this stage');
         }
@@ -26,7 +26,7 @@ async function decide(claimId, user, { action, comment: rawComment }) {
     const comment = rawComment == null ? null : sanitize(rawComment); // '<script>…
     if (!UUID.test(claimId)) throw httpError(404,'CLAIM_NOT_FOUND','Not found');
     if (!['approve','reject','return'].includes(action)) 
-        throw httpError(400,'Validation_ERROR','Bad action');
+        throw httpError(400,'VALIDATION_ERROR','Bad action');
     if (comment != null && (typeof comment !=='string' || comment.length > 500))
         throw httpError(400,'VALIDATION_ERROR','Comment max 500 characters');
     if ((action ==='reject' || action ==='return') && !comment?.trim())
@@ -44,10 +44,10 @@ async function decide(claimId, user, { action, comment: rawComment }) {
         if (action ==='approve') next = stage ==='manager' ? 'manager_approved' : 'finance_approved';
         else if (action ==='reject') next = 'rejected';
         else next = claim.round >= 3 ? 'rejected' : 'returned'; // 3 rounds max
-        const upd = await db.query('UPDATE claims SET status=$2, current_approver_id=NULL, updated_at=NOW(),  WHERE id=$1 AND status=$3 ', [next, claimId, claim.status]);
+        const upd = await db.query('UPDATE claims SET status=$2, current_approver_id=NULL, updated_at=NOW() WHERE id=$1 AND status=$3 ', [claimId, next, claim.status]);
         if (upd.rowCount !== 1) throw httpError(409,'CONFLICT','Claim status changed, try again');
 
-        const dec = await db.query('INSERT INTO decisions (claim_id, approver_id, action, comment, round) VALUES ($1,$2,$3,$4,$5, $6) RETURNING *', [claimId, user.id, stage, action, comment || null, claim.round]);
+        const dec = await db.query('INSERT INTO decisions (claim_id, approver_id, stage, action, comment, round) VALUES ($1,$2,$3,$4,$5, $6) RETURNING *', [claimId, user.id, stage, action, comment || null, claim.round]);
         await db.query('COMMIT');
 
         await notify(claim.employee_id, claimId, next.toUpperCase(), `Your claim is now ${next.replace('_',' ')}`);
@@ -88,18 +88,18 @@ WHERE c.status ='submitted' AND c.routing ='standard' AND c.current_approver_id 
 ORDER BY c.submitted_at`:
 `SELECT c.id, c.title, u.name AS employee, c.amount_egp, c.policy_flag, c.round,c.status
 FROM claims c JOIN users_public u ON u.id = c.employee_id
-WHERE (c.status ='manager_approved' OR (c.status ='submitted' AND c.routing ='finance_only'))
+WHERE (c.status IN ('manager_approved','finance_approved') OR (c.status ='submitted' AND c.routing = 'finance_only'))
 AND c.employee_id <> $1 ORDER BY c.submitted_at` ;
 return (await pool.query(sql, [user.id])).rows;
 }
 
 async function history(claimId, user) {
 const pool = await getPool();
-const { rows } = await pool.query('SELECT employee_id FROM claims WHERE id = $1',[claimId]);
+const { rows } = await pool.query('SELECT employee_id, current_approver_id FROM claims WHERE id = $1',[claimId]);
 const c = rows[0];
 const decided = c && (await pool.query('SELECT 1 FROM decisions WHERE claim_id = $1 AND approver_id = $2 LIMIT 1', [claimId, user.id])).rowCount;
 // 404 (not 403) so nobody can probe which claim IDs exist
-if (!c || !(c.employee_id === user.id || user.role === 'finance' || decided))
+if (!c || !(c.employee_id === user.id || c.current_approver_id === user.id || user.role === 'finance' || decided))
 throw httpError(404, 'CLAIM_NOT_FOUND', 'Not found');
 return (await pool.query(`SELECT d.stage, d.action, d.comment, d.round, d.created_at, u.name AS approver 
     FROM decisions d JOIN users_public u ON u.id = d.approver_id
