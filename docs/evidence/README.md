@@ -30,3 +30,5 @@
 | 26 | Another employee requests someone else's claim through the gateway → 404 (same answer as a claim that does not exist) | test-26-other-employee-404-via-gateway.png |
 | 27 | A manager token on the employee claims route → 403 | test-27-manager-403-via-gateway.png |
 | 28 | Control: the owner reads their own claim → 200 (proves test 26 is an ownership block) | test-28-owner-reads-own-claim.png |
+| 29 | POST /api/claims is now handled by the separate write function (own role) → 201 | test-29-write-fn-creates-claim.png |
+| 30 | API Gateway has two integrations: read function for GET, write function for POST | test-30-two-functions-behind-gateway.png |
