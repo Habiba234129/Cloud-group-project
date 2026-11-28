@@ -4,7 +4,7 @@ const API = {
   identity:  'http://<identity-api-id>.execute-api.localhost.floci.io:4566/prod',
      claims:    'http://137b6615e4.execute-api.localhost.floci.io:4566/prod',
   approvals: 'http://1bfa1fa549.execute-api.localhost.floci.io:4566/prod',
-  insights:  'http://<insights-api-id>.execute-api.localhost.floci.io:4566/prod',
+     insights:  'http://localhost:3003',   // local dev; replace with the Floci API URL after deployment
 };
 
 // One helper for everyone: picks the right API and adds the JWT.

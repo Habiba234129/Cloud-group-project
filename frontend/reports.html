@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Reports | G27 Expense Claims</title>
+  <link rel="stylesheet" href="css/approvals.css">
+</head>
+<body>
+  <nav>
+    <a href="claims.html">My claims</a>
+    <a href="approvals.html">Approvals</a>
+    <a href="policy.html">Category limits</a>
+    <a href="reports.html"><strong>Reports</strong></a>
+    <span class="spacer"></span>
+  </nav>
+  <main>
+    <h1>Spending reports</h1>
+    <div id="msg" class="msg"></div>
+
+    <p>
+      <label>Group by <select id="groupBy"><option value="category">Category</option><option value="team">Team</option></select></label>
+      <label>From <input type="date" id="from" value="2026-10-01"></label>
+      <label>To <input type="date" id="to" value="2026-11-30"></label>
+      <label>Status <select id="status">
+        <option value="approved">Approved</option><option value="reimbursed">Reimbursed</option>
+        <option value="pending">Pending</option><option value="rejected">Rejected</option><option value="all">All</option>
+      </select></label>
+      <button id="load" type="button">Show report</button>
+      <button id="csv" type="button" class="hidden">Download CSV</button>
+    </p>
+    <p id="scope"></p>
+    <table>
+      <thead><tr><th>Name</th><th>Claims</th><th>Total (EGP)</th><th>Share</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <section id="review-box" class="hidden">
+      <h2>Holiday / weekend expenses to review</h2>
+      <button id="load-reviews" type="button">Load items</button>
+      <table>
+        <thead><tr><th>Date</th><th>Flag</th><th>Claim</th><th>Item</th><th>Employee</th><th>EGP</th><th>Decision</th></tr></thead>
+        <tbody id="reviews"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>
