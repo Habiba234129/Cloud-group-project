@@ -1,0 +1,42 @@
+=== SEC-01 No token [401]
+{"error":{"code":"UNAUTHENTICATED","message":"Log in first"}}  -> HTTP 401
+
+=== SEC-02 Token signed with wrong secret [401]
+{"error":{"code":"UNAUTHENTICATED","message":"Invalid or expired token"}}  -> HTTP 401
+
+=== SEC-03 Employee calls spend report [403]
+{"error":{"code":"FORBIDDEN","message":"Your role cannot do this"}}  -> HTTP 403
+
+=== SEC-04 Manager calls Finance-only CSV export [403]
+{"error":{"code":"FORBIDDEN","message":"Your role cannot do this"}}  -> HTTP 403
+
+=== SEC-05 Manager calls Finance date reviews [403]
+{"error":{"code":"FORBIDDEN","message":"Your role cannot do this"}}  -> HTTP 403
+
+=== SEC-06 Manager with no team [403 NO_TEAM]
+{"error":{"code":"NO_TEAM","message":"You do not manage a team"}}  -> HTTP 403
+
+=== SEC-07 Manager tries teamId of another team [400]
+{"error":{"code":"VALIDATION_ERROR","message":"Unknown parameter: teamId"}}  -> HTTP 400
+
+=== SEC-08 SQL injection in status [400]
+{"error":{"code":"VALIDATION_ERROR","message":"Unknown status filter"}}  -> HTTP 400
+
+=== SEC-09 Repeated parameter [400]
+{"error":{"code":"VALIDATION_ERROR","message":"status must be given once"}}  -> HTTP 400
+
+=== SEC-10 Date range over 366 days [400]
+{"error":{"code":"VALIDATION_ERROR","message":"Maximum range is 366 days"}}  -> HTTP 400
+
+=== SEC-11 Review with extra field reviewerId [400]
+{"error":{"code":"VALIDATION_ERROR","message":"Unknown field: reviewerId"}}  -> HTTP 400
+
+=== SEC-12 needs_justification without comment [400]
+{"error":{"code":"COMMENT_REQUIRED","message":"Tell the employee what to justify"}}  -> HTTP 400
+
+=== SEC-13 Review an item that is not flagged [409]
+{"error":{"code":"NOT_FLAGGED","message":"This item is not on a holiday or weekend"}}  -> HTTP 409
+
+=== SEC-14 Body sent as text/plain [415]
+{"error":{"code":"UNSUPPORTED_MEDIA_TYPE","message":"Use JSON"}}  -> HTTP 415
+
