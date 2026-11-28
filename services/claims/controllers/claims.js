@@ -1,4 +1,5 @@
 const store = require('../services/claimStore');
+const receiptClient = require('../services/receiptClient');
 const audit = require('../services/audit');
 const { buildDraft, CURRENCIES } = require('../services/claimRules');
 const { getRate } = require('../services/fxClient');
@@ -82,5 +83,47 @@ async function withdraw(req, res) {
     return await answer(req, res, await store.withdrawMine(req.user.id, req.params.id), 'withdrawn', 'claim.withdraw');
   } catch (error) { fail(res, error); }
 }
+const REASON_STATUS = { FILE_TOO_LARGE: 413, UNSUPPORTED_FILE_TYPE: 415, EMPTY_FILE: 400, BAD_ID: 400 };
 
-module.exports = { listMine, create, getOne, submit, withdraw };
+async function uploadReceipt(req, res) {
+  try {
+    const dataBase64 = req.body && req.body.dataBase64;
+    if (typeof dataBase64 !== 'string' || dataBase64.length === 0) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'dataBase64 is required.' } });
+    }
+
+    // Check ownership and state BEFORE anything is stored.
+    const claim = await store.getMine(req.user.id, req.params.id);
+    if (!claim) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Claim not found.' } });
+    if (!['draft', 'returned'].includes(claim.status)) {
+      return res.status(409).json({ error: { code: 'WRONG_STATE', message: 'Receipts can only be added to a draft or returned claim.' } });
+    }
+
+    let stored;
+    try {
+      stored = await receiptClient.storeReceipt(req.user.id, claim.id, dataBase64);
+    } catch (error) {
+      console.error('receipt function error:', error.message);
+      return res.status(503).json({ error: { code: 'RECEIPT_UNAVAILABLE', message: 'Receipt storage is not available right now.' } });
+    }
+    if (!stored.ok) {
+      return res.status(REASON_STATUS[stored.reason] || 400).json({ error: { code: stored.reason, message: 'The file was rejected.' } });
+    }
+
+    const receipt = await store.addReceipt(req.user.id, claim.id, stored);
+    if (!receipt) {
+      return res.status(409).json({ error: { code: 'RECEIPT_NOT_ALLOWED', message: 'This claim cannot take more receipts.' } });
+    }
+    await audit.record(req.user.id, 'receipt.add', claim.id);
+    return res.status(201).json({ receipt });
+  } catch (error) { fail(res, error); }
+}
+
+async function listReceipts(req, res) {
+  try {
+    const receipts = await store.listReceipts(req.user.id, req.params.id);
+    if (!receipts) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Claim not found.' } });
+    return res.json({ receipts });
+  } catch (error) { fail(res, error); }
+}
+module.exports = { listMine, create, getOne, submit, withdraw, uploadReceipt, listReceipts };

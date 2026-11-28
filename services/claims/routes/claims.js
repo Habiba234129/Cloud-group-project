@@ -1,7 +1,7 @@
 const express = require('express');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { idempotent } = require('../services/idempotency');
-const { listMine, create, getOne, submit, withdraw } = require('../controllers/claims');
+const { listMine, create, getOne, submit, withdraw, uploadReceipt, listReceipts } = require('../controllers/claims');
 
 const router = express.Router();
 
@@ -9,10 +9,12 @@ const router = express.Router();
 router.use(requireAuth, requireRole('employee'));
 router.get('/', listMine);
 router.get('/:id', getOne);
+router.get('/:id/receipts', listReceipts);
 
 // Actions that change data accept an Idempotency-Key header.
 router.post('/', idempotent, create);
 router.post('/:id/submit', idempotent, submit);
 router.post('/:id/withdraw', idempotent, withdraw);
+router.post('/:id/receipts', idempotent, uploadReceipt);
 
 module.exports = router;
