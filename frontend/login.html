@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | G27 Expense Claims</title>
+  <link rel="stylesheet" href="css/approvals.css">
+</head>
+<body>
+  <nav><a href="login.html">G27 Expense Claims</a></nav>
+  <main style="max-width: 420px">
+    <h1>Log in</h1>
+    <p>Use your work email and password.</p>
+    <div id="msg" class="msg"></div>
+    <form id="login-form" class="panel" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" maxlength="255" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" maxlength="128" autocomplete="current-password" required>
+      <button id="login-btn" type="submit">Log in</button>
+    </form>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

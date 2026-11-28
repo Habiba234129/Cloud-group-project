@@ -118,7 +118,36 @@ async function listReceipts(employeeId, claimId) {
   return sql`SELECT id, mime_type, size_bytes, sha256, uploaded_at
              FROM receipts WHERE claim_id = ${claimId} ORDER BY uploaded_at`;
 }
-// Replaces a claim's title, currency, totals and items in ONE transaction.
+// One receipt of one claim, only if the claim is the employee's. Otherwise null.
+async function getReceiptMine(employeeId, claimId, receiptId) {
+  if (!UUID.test(String(claimId)) || !UUID.test(String(receiptId))) return null;
+  const sql = await getSql();
+  const rows = await sql`SELECT r.id, r.s3_key, r.mime_type, r.size_bytes, r.sha256
+      FROM receipts r JOIN claims c ON c.id = r.claim_id
+      WHERE r.id = ${receiptId} AND r.claim_id = ${claimId} AND c.employee_id = ${employeeId}`;
+  return rows[0] || null;
+}
+// Deletes the employee's own DRAFT claim with its items and receipt records, in one transaction.
+// Every statement re-checks owner and status. Returns true when the claim was deleted.
+async function deleteDraftMine(employeeId, claimId) {
+  if (!UUID.test(String(claimId))) return false;
+  const sql = await getSql();
+  const results = await sql.transaction([
+    sql`DELETE FROM receipts WHERE claim_id = ${claimId}
+        AND EXISTS (SELECT 1 FROM claims WHERE id = ${claimId} AND employee_id = ${employeeId} AND status = 'draft')`,
+    sql`DELETE FROM claim_items WHERE claim_id = ${claimId}
+        AND EXISTS (SELECT 1 FROM claims WHERE id = ${claimId} AND employee_id = ${employeeId} AND status = 'draft')`,
+    sql`DELETE FROM claims WHERE id = ${claimId} AND employee_id = ${employeeId} AND status = 'draft' RETURNING id`
+  ]);
+  return results[2].length > 0;
+}
+
+// Counts and EGP totals of the employee's own claims, one row per status.
+async function summaryMine(employeeId) {
+  const sql = await getSql();
+  return sql`SELECT status, count(*)::int AS count, COALESCE(SUM(amount_egp), 0)::text AS total_egp
+             FROM claims WHERE employee_id = ${employeeId} GROUP BY status ORDER BY status`;
+}
 // Every statement re-checks owner and state; the first one locks the claim row.
 // Returns true when the edit was applied, false when the claim is not editable (or not the employee's).
 async function replaceDraft(employeeId, claimId, claim, items) {
@@ -145,4 +174,4 @@ async function replaceDraft(employeeId, claimId, claim, items) {
   ]);
   return results[0].length === 1;
 }
-module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine, addReceipt, listReceipts, replaceDraft };
+module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine, addReceipt, listReceipts, getReceiptMine, deleteDraftMine, summaryMine, replaceDraft };

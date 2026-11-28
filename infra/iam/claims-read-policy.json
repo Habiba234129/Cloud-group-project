@@ -6,9 +6,15 @@
       "Effect": "Allow",
       "Action": "secretsmanager:GetSecretValue",
       "Resource": [
-  "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/claims*",
-  "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/jwt-key*"
-]
+        "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/claims*",
+        "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/jwt-key*"
+      ]
+    },
+    {
+      "Sid": "ReadReceiptFilesOnly",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::g27-claims-receipts/receipts/*"
     },
     {
       "Sid": "WriteOwnLogsOnly",

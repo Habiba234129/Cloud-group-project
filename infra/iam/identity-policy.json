@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "LoginAttempts", "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:UpdateItem"],
+      "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/G27LoginAttempts" },
+    { "Sid": "AuditAppendOnly", "Effect": "Allow",
+      "Action": ["dynamodb:PutItem"],
+      "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/G27AuditLog" },
+    { "Sid": "OwnSecretsOnly", "Effect": "Allow",
+      "Action": ["secretsmanager:GetSecretValue"],
+      "Resource": [
+        "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/identity-*",
+        "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/jwt-secret-*" ] },
+    { "Sid": "Logs", "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:us-east-1:000000000000:log-group:/aws/lambda/g27-identity-fn:*" }
+  ]
+}
