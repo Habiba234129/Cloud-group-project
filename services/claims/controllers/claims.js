@@ -1,6 +1,7 @@
 const store = require('../services/claimStore');
 const audit = require('../services/audit');
 const receiptClient = require('../services/receiptClient');
+const approvalsClient = require('../services/approvalsClient');
 const { buildDraft, CURRENCIES } = require('../services/claimRules');
 const { getRate } = require('../services/fxClient');
 
@@ -104,10 +105,11 @@ async function answer(req, res, outcome, verb, auditName) {
 
 async function submit(req, res) {
   try {
-    return await answer(req, res, await store.submitMine(req.user.id, req.params.id), 'submitted', 'claim.submit');
+    const outcome = await store.submitMine(req.user.id, req.params.id);
+    if (outcome.result === 'ok') await approvalsClient.notifyApprover(req.params.id);
+    return await answer(req, res, outcome, 'submitted', 'claim.submit');
   } catch (error) { fail(res, error); }
 }
-
 async function withdraw(req, res) {
   try {
     return await answer(req, res, await store.withdrawMine(req.user.id, req.params.id), 'withdrawn', 'claim.withdraw');

@@ -61,3 +61,4 @@
 | 57 | Editing a submitted claim is refused: 409 WRONG_STATE | test-57-edit-submitted-claim-409.png |
 | 58 | Frontend edit form: the claim's current values load into the form (draft or returned claims only) | test-58-frontend-edit-form.png |
 | 59 | After saving an edit the claim page shows the new values and a "Changes saved." message | test-59-frontend-claim-edited.png |
+| 60 | Submitting a claim notifies Approvals (best effort): the submit succeeds even when `g27-approvals-fn` is not deployed, and the failure is only logged | test-60-submit-notify-approvals.png |
