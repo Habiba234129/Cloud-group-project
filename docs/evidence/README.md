@@ -64,3 +64,8 @@
 | 60 | Submitting a claim notifies Approvals (best effort): the submit succeeds even when `g27-approvals-fn` is not deployed, and the failure is only logged | test-60-submit-notify-approvals.png |
 | 60 | Owner downloads their receipt: ownership checked in Neon, file read from the private bucket, fingerprint verified (200) | test-60-receipt-download.png |
 | 61 | Another employee tries to download someone else's receipt: 404, same answer as a receipt that does not exist | test-61-other-employee-receipt-download-404.png |
+| 61 | My summary: claim counts and EGP totals by status, plus pending and reimbursed amounts (own claims only) | test-61-claims-summary.png |
+| 62 | Another employee tries to delete someone else's draft: 404, same answer as a claim that does not exist | test-62-other-employee-delete-404.png |
+| 63 | Deleting a submitted claim is refused: 409 WRONG_STATE (only drafts can be deleted) | test-63-delete-submitted-claim-409.png |
+| 64 | Owner deletes their own draft: 200, the claim, its items and receipt records are removed in one transaction | test-64-owner-deletes-draft-200.png |
+| 65 | The deleted claim is gone: reading it gives 404 | test-65-deleted-claim-gone-404.png |

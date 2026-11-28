@@ -193,4 +193,33 @@ async function downloadReceipt(req, res) {
     } });
   } catch (error) { fail(res, error); }
 }
-module.exports = { listMine, create, edit, getOne, submit, withdraw, uploadReceipt, listReceipts, downloadReceipt, categories };
+// Delete my own draft claim. A claim that is not mine is 404; one that is not a draft is 409.
+async function remove(req, res) {
+  try {
+    const id = req.params.id;
+    if (await store.deleteDraftMine(req.user.id, id)) {
+      await audit.record(req.user.id, 'claim.delete', id);
+      return res.json({ deleted: true });
+    }
+    const claim = await store.getMine(req.user.id, id);
+    if (!claim) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Claim not found.' } });
+    return res.status(409).json({ error: { code: 'WRONG_STATE', message: 'Only a draft claim can be deleted.' } });
+  } catch (error) { fail(res, error); }
+}
+
+// My totals: how many claims in each status, and their EGP amounts.
+async function summary(req, res) {
+  try {
+    const rows = await store.summaryMine(req.user.id);
+    const sum = (list) => list.reduce((total, r) => total + Number(r.total_egp), 0).toFixed(2);
+    const pick = (...statuses) => rows.filter((r) => statuses.includes(r.status));
+    res.json({ summary: {
+      byStatus: rows,
+      totalClaims: rows.reduce((total, r) => total + r.count, 0),
+      totalEgp: sum(rows),
+      pendingEgp: sum(pick('submitted', 'manager_approved', 'finance_approved')),
+      reimbursedEgp: sum(pick('reimbursed'))
+    } });
+  } catch (error) { fail(res, error); }
+}
+module.exports = { listMine, create, edit, getOne, submit, withdraw, remove, summary, uploadReceipt, listReceipts, downloadReceipt, categories };
