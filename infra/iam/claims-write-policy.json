@@ -6,9 +6,9 @@
       "Effect": "Allow",
       "Action": "secretsmanager:GetSecretValue",
       "Resource": [
-  "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/claims*",
-  "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/jwt-key*"
-]
+        "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/claims*",
+        "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/jwt-key*"
+      ]
     },
     {
       "Sid": "IdempotencyTable",
@@ -17,19 +17,20 @@
       "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/g27-claims-idempotency"
     },
         {
-      "Sid": "CallFxAndReceiptFunctionsOnly",
+      "Sid": "AuditTablePutOnly",
+      "Effect": "Allow",
+      "Action": "dynamodb:PutItem",
+      "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/g27-claims-audit"
+    },
+    {
+      "Sid": "CallFxReceiptAndApprovalsFunctionsOnly",
       "Effect": "Allow",
       "Action": "lambda:InvokeFunction",
       "Resource": [
         "arn:aws:lambda:us-east-1:000000000000:function:g27-claims-fx-fn",
-        "arn:aws:lambda:us-east-1:000000000000:function:g27-claims-receipt-fn"
+        "arn:aws:lambda:us-east-1:000000000000:function:g27-claims-receipt-fn",
+        "arn:aws:lambda:us-east-1:000000000000:function:g27-approvals-fn"
       ]
-    },
-    {
-      "Sid": "CallFxAdapterOnly",
-      "Effect": "Allow",
-      "Action": "lambda:InvokeFunction",
-      "Resource": "arn:aws:lambda:us-east-1:000000000000:function:g27-claims-fx-fn"
     },
     {
       "Sid": "WriteOwnLogsOnly",

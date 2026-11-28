@@ -1,0 +1,163 @@
+
+@api = http://1bfa1fa549.execute-api.localhost.floci.io:4566/prod
+@fin = {{$dotenv TOKEN_FINANCE}}
+@mgr = {{$dotenv TOKEN_MANAGER}}
+@emp = {{$dotenv TOKEN_EMPLOYEE}}
+@mgrB = {{$dotenv TOKEN_MANAGER_B}}
+@senior = {{$dotenv TOKEN_SENIOR}}
+@empB = {{$dotenv TOKEN_EMPLOYEE_B}}
+@c101 = 20000000-0000-4000-8000-000000000101
+@c102 = 20000000-0000-4000-8000-000000000102
+@c103 = 20000000-0000-4000-8000-000000000103
+@c104 = 20000000-0000-4000-8000-000000000104
+@c105 = 20000000-0000-4000-8000-000000000105
+@c106 = 20000000-0000-4000-8000-000000000106
+@c107 = 20000000-0000-4000-8000-000000000107
+@c108 = 20000000-0000-4000-8000-000000000108
+
+### AP-03 + AP-18  No token -> 401, and the security headers are present (nosniff, DENY, CSP)
+GET {{api}}/api/approvals
+
+### AP-04  Employee calls the decisions API -> 403
+POST {{api}}/api/approvals/{{c101}}/decisions
+Authorization: Bearer {{emp}}
+Content-Type: application/json
+
+{"action": "approve"}
+
+### AP-06  Manager of ANOTHER team approves -> 403 NOT_YOUR_APPROVAL
+POST {{api}}/api/approvals/{{c101}}/decisions
+Authorization: Bearer {{mgrB}}
+Content-Type: application/json
+
+{"action": "approve"}
+
+### AP-01  Line manager approves the employee's claim -> 201
+POST {{api}}/api/approvals/{{c101}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{"action": "approve", "comment": "OK for the client visit"}
+
+### AP-01b  The employee got a notification -> 200, first item "Your claim is now manager approved"
+# @name empNotes
+GET {{api}}/api/notifications
+Authorization: Bearer {{emp}}
+
+### AP-02  Finance approves the manager_approved claim -> 201, finance_approved
+POST {{api}}/api/approvals/{{c101}}/decisions
+Authorization: Bearer {{fin}}
+Content-Type: application/json
+
+{"action": "approve"}
+
+### AP-11b  Finance approves the SAME claim again -> 409 INVALID_STATUS
+POST {{api}}/api/approvals/{{c101}}/decisions
+Authorization: Bearer {{fin}}
+Content-Type: application/json
+
+{"action": "approve"}
+
+### AP-05  Manager approves their OWN claim -> 403 SELF_APPROVAL
+POST {{api}}/api/approvals/{{c102}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{"action": "approve"}
+
+### AP-07  The manager's own claim is approved by THEIR line manager -> 201
+POST {{api}}/api/approvals/{{c102}}/decisions
+Authorization: Bearer {{senior}}
+Content-Type: application/json
+
+{"action": "approve"}
+
+### AP-08  Claimant with no line manager -> finance_only, listed in the Finance queue (look for "AP Senior flight")
+GET {{api}}/api/approvals
+Authorization: Bearer {{fin}}
+
+### AP-09  Approve an over-limit claim with NO comment -> 400 COMMENT_REQUIRED
+POST {{api}}/api/approvals/{{c104}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{"action": "approve"}
+
+### AP-10a  Unknown action "delete" -> 400 VALIDATION_ERROR
+POST {{api}}/api/approvals/{{c104}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{"action": "delete"}
+
+### AP-10b  Comment of 600 characters -> 400 VALIDATION_ERROR
+POST {{api}}/api/approvals/{{c104}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{"action": "return", "comment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+### AP-10c  Text body instead of JSON -> 415 UNSUPPORTED_MEDIA_TYPE
+POST {{api}}/api/approvals/{{c104}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: text/plain
+
+approve please
+
+### AP-11a  Approve a DRAFT claim -> 409 INVALID_STATUS
+POST {{api}}/api/approvals/{{c105}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{"action": "approve"}
+
+### AP-19  Return with a script in the comment -> 201, stored comment is "fix receipt"
+POST {{api}}/api/approvals/{{c106}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{"action": "return", "comment": "<script>alert(1)</script>fix receipt"}
+
+### AP-12  (FIRST run the "AP-12 resubmit" SQL in Neon, see Step12-Tests.md) Manager queue lists "AP Missing receipt" with round 2
+GET {{api}}/api/approvals
+Authorization: Bearer {{mgr}}
+
+### AP-13  Return in round 3 -> 201, and the claim becomes REJECTED (no 4th round)
+POST {{api}}/api/approvals/{{c107}}/decisions
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{"action": "return", "comment": "Still no receipt"}
+
+### AP-13b  Check: the employee's newest notification says "Your claim is now rejected"
+GET {{api}}/api/notifications
+Authorization: Bearer {{emp}}
+
+### AP-14  Reimburse while a holiday item is not reviewed -> 409 DATE_REVIEW_PENDING
+PATCH {{api}}/api/approvals/{{c108}}/reimbursement
+Authorization: Bearer {{fin}}
+Content-Type: application/json
+
+{"paymentReference": "TRX-2026-0100", "paidOn": "2026-11-28"}
+
+### AP-15  Manager marks the EMPLOYEE's notification as read -> 404
+# Uses the id from AP-01b. If you get 400/404 for the wrong reason, see Step12-Tests.md 12.4.
+### AP-15  Manager marks the EMPLOYEE's notification as read -> 404
+PATCH {{api}}/api/notifications/2026-11-28T14:08:00.570Z%23931b4c30-aa7c-461d-a40c-bf9c62ebb6fc/read
+Authorization: Bearer {{mgr}}
+Content-Type: application/json
+
+{}
+
+
+### AP-21  Employee B reads Employee A's decision history (changed ID) -> 404
+GET {{api}}/api/claims/{{c101}}/decisions
+Authorization: Bearer {{empB}}
+
+### AP-21b  Control: Employee A reads their OWN history -> 200 with 2 decisions
+GET {{api}}/api/claims/{{c101}}/decisions
+Authorization: Bearer {{emp}}
+
+### AP-16  Unknown route -> 404
+DELETE {{api}}/api/approvals/x
+Authorization: Bearer {{mgr}}
