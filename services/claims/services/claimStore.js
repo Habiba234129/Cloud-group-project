@@ -30,7 +30,6 @@ async function createDraft(employeeId, claim, items) {
   return claimId;
 }
 
-
 async function listMine(employeeId) {
   const sql = await getSql();
   return sql`SELECT id, title, currency, total_amount, amount_egp, policy_flag, status, created_at
@@ -42,14 +41,56 @@ async function getMine(employeeId, claimId) {
   if (!UUID.test(String(claimId))) return null;
   const sql = await getSql();
   const rows = await sql`SELECT id, title, currency, total_amount, fx_rate, fx_rate_date::text AS fx_rate_date,
-                                fx_source, amount_egp, policy_flag,
-                                over_limit_total, status, routing, round, created_at, updated_at
+                                fx_source, amount_egp, policy_flag, over_limit_total, status, routing, round,
+                                submitted_at, created_at, updated_at
                          FROM claims WHERE id = ${claimId} AND employee_id = ${employeeId}`;
   if (!rows.length) return null;
-  const items = await sql`SELECT id, category_id, description, expense_date::text AS expense_date, amount, amount_egp,
-                                 over_limit, date_flag, possible_duplicate
+  const items = await sql`SELECT id, category_id, description, expense_date::text AS expense_date, amount,
+                                 amount_egp, over_limit, date_flag, possible_duplicate
                           FROM claim_items WHERE claim_id = ${claimId} ORDER BY expense_date, id`;
   return { ...rows[0], items };
 }
 
-module.exports = { listCategories, createDraft, listMine, getMine };
+// Submit: draft -> submitted, or returned -> submitted (next round, max 3).
+// The approver is chosen here from the users table, never by the client.
+async function submitMine(employeeId, claimId) {
+  if (!UUID.test(String(claimId))) return { result: 'not_found' };
+  const sql = await getSql();
+
+  const users = await sql`SELECT line_manager_id FROM users_public WHERE id = ${employeeId} AND active`;
+  if (!users.length) return { result: 'not_found' };
+  const approver = users[0].line_manager_id; // null when the employee has no line manager
+  const routing = approver ? 'standard' : 'finance_only';
+
+  const done = await sql`UPDATE claims
+      SET status = 'submitted', routing = ${routing}, current_approver_id = ${approver},
+          round = CASE WHEN status = 'returned' THEN round + 1 ELSE round END,
+          submitted_at = now(), updated_at = now()
+      WHERE id = ${claimId} AND employee_id = ${employeeId}
+        AND (status = 'draft' OR (status = 'returned' AND round < 3))
+        AND EXISTS (SELECT 1 FROM claim_items WHERE claim_id = ${claimId})
+      RETURNING id`;
+  if (done.length) return { result: 'ok' };
+
+  const claim = await getMine(employeeId, claimId);
+  if (!claim) return { result: 'not_found' };
+  if (claim.items.length === 0) return { result: 'no_items' };
+  return { result: 'wrong_state', status: claim.status };
+}
+
+// Withdraw: only while the claim is submitted (nobody has decided yet).
+async function withdrawMine(employeeId, claimId) {
+  if (!UUID.test(String(claimId))) return { result: 'not_found' };
+  const sql = await getSql();
+  const done = await sql`UPDATE claims
+      SET status = 'withdrawn', current_approver_id = NULL, updated_at = now()
+      WHERE id = ${claimId} AND employee_id = ${employeeId} AND status = 'submitted'
+      RETURNING id`;
+  if (done.length) return { result: 'ok' };
+
+  const claim = await getMine(employeeId, claimId);
+  if (!claim) return { result: 'not_found' };
+  return { result: 'wrong_state', status: claim.status };
+}
+
+module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine };
