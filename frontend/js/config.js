@@ -1,7 +1,7 @@
 // frontend/js/config.js (shared by the whole team)
 // Each owner fills in their own API base URL after Step 9 (it ends in /prod).
 const API = {
-  identity:  'http://<identity-api-id>.execute-api.localhost.floci.io:4566/prod',
+  identity:  'http://327b606d1b.execute-api.localhost.floci.io:4566/prod',
      claims:    'http://137b6615e4.execute-api.localhost.floci.io:4566/prod',
   approvals: 'http://1bfa1fa549.execute-api.localhost.floci.io:4566/prod',
   insights:  'http://<insights-api-id>.execute-api.localhost.floci.io:4566/prod',
