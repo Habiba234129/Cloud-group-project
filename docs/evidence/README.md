@@ -7,3 +7,8 @@
 | 3 | Receipts bucket is private | Checked the public access block | All four settings true | Pass | test-03-receipts-bucket-private.png |
 | 4 | Receipts are versioned and encrypted | Checked versioning and default encryption | Versioning Enabled, encryption AES256 | Pass | test-04a-bucket-versioning.png, test-04b-bucket-encryption.png |
 | 5 | One role per function, least privilege | Listed the policies attached to the read, write and receipt roles | Each role has only its own policy | Pass | test-05-separate-roles.png |
+| 6 | Login required | GET /api/claims with no token | 401 UNAUTHENTICATED | Pass | test-06-no-token-401.png |
+| 7 | Server calculates the total | POST a claim with a fake totalEgp of 1 | Stored total is 150, the sum of the items | Pass | test-07-server-calculated-total.png |
+| 8 | Ownership check | emp-2 reads emp-1's claim | Owner gets 200, the other employee gets 404 | Pass | test-08-ownership-404.png |
+| 9 | Role check | A manager token on an employee-only route | 403 FORBIDDEN | Pass | test-09-wrong-role-403.png |
+| 10 | Token integrity | A token with a changed signature | 401 Invalid or expired token | Pass | test-10-tampered-token-401.png |

@@ -7,6 +7,7 @@ require('dotenv').config({ quiet: true });
 const express = require('express');
 const cors = require('cors');
 const issueRoutes = require('./routes/issues');
+const claimRoutes = require('./routes/claims');
 
 const app = express();
 
@@ -68,7 +69,7 @@ app.get('/api/health', (req, res) => {
 
 // Issue routes (GET, POST, PATCH)
 app.use('/api/issues', issueRoutes);
-
+app.use('/api/claims', claimRoutes);
 // Route not found
 app.use((req, res) => {
   res.status(404).json({
