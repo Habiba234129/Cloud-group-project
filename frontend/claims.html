@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My claims | G27 Expense Claims</title>
+  <link rel="stylesheet" href="css/approvals.css">
+</head>
+<body>
+  <nav>
+    <a href="claims.html">My claims</a>
+    <a href="approvals.html">Approvals</a>
+    <a href="policy.html">Category limits</a>
+    <span class="spacer"></span>
+    <button id="bell" type="button">🔔 <span id="bell-count">0</span></button>
+    <ul id="bell-list" class="hidden"></ul>
+  </nav>
+  <main>
+    <h1>My claims</h1>
+    <div id="msg" class="msg"></div>
+    <p><a href="claim-new.html">+ New claim</a></p>
+    <table>
+      <thead><tr><th>Title</th><th>Currency</th><th>Amount</th><th>Amount (EGP)</th><th>Policy</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+    <p id="empty" class="hidden">You have no claims yet.</p>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/claims.js"></script>
+</body>
+</html>

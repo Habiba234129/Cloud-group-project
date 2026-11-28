@@ -48,3 +48,9 @@
 | 44 | A program renamed as a receipt is rejected with 415 | test-44-fake-receipt-415.png |
 | 45 | Another employee cannot upload to someone else's claim: 404 | test-45-other-employee-receipt-404.png |
 | 46 | The rejected upload stored nothing: the claim ownership check runs before the file is stored | test-46-bucket-no-stray-files.png |
+| 47 | Browser permission check (CORS preflight) answered by the API Gateway: only the frontend origin, only the needed methods and headers | test-47-cors-preflight.png |
+| 48 | Frontend "My claims" page (browser → API Gateway → Lambda → Neon) lists the logged-in employee's claims | test-48-frontend-my-claims.png |
+| 49 | Frontend "New claim" form creates a draft (server flags it Over limit); it appears in the list | test-49-frontend-claim-created.png |
+| 50 | Frontend claim detail page: items, flags, status, receipts, and only the buttons the status allows | test-50-frontend-claim-detail.png |
+| 51 | Receipt uploaded from the browser: stored in S3, listed with its fingerprint | test-51-frontend-receipt-uploaded.png |
+| 52 | A fake receipt uploaded from the browser is rejected (only PDF, PNG, JPEG accepted) | test-52-frontend-fake-receipt-rejected.png |

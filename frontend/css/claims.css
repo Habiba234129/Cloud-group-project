@@ -1,0 +1,4 @@
+select { width: 100%; box-sizing: border-box; padding: 6px; margin: 4px 0 10px; }
+.item { border: 1px solid #e3e6ee; padding: 10px; margin-bottom: 10px; background: #fafbfe; }
+.row { display: flex; gap: 12px; }
+.row > div { flex: 1; }

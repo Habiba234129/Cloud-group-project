@@ -126,4 +126,12 @@ async function listReceipts(req, res) {
     return res.json({ receipts });
   } catch (error) { fail(res, error); }
 }
-module.exports = { listMine, create, getOne, submit, withdraw, uploadReceipt, listReceipts };
+async function categories(req, res) {
+  try {
+    const rows = await store.listCategories();
+    res.json({
+      categories: rows.filter((c) => c.active).map((c) => ({ id: c.id, name: c.name, max_amount: Number(c.max_amount) }))
+    });
+  } catch (error) { fail(res, error); }
+}
+module.exports = { listMine, create, getOne, submit, withdraw, uploadReceipt, listReceipts, categories };
