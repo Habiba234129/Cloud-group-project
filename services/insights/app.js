@@ -21,7 +21,6 @@ app.use(requestLogger);                     // one JSON log line per request
 app.get('/api/insights/health', (req, res) => res.status(200).json({ service: 'insights', status: 'ok' }));
 
 app.use('/api', authenticate);              // every route below needs a valid token (401)
-// (your report routes will be added here in step 9)
-
+app.use('/api/insights', require('./routes/reports'));
 app.use(errorHandler);                      // turns errors into { error: { code, message } }
 module.exports = app;
