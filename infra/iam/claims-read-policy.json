@@ -5,7 +5,10 @@
       "Sid": "ReadOwnDatabaseSecretOnly",
       "Effect": "Allow",
       "Action": "secretsmanager:GetSecretValue",
-      "Resource": "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/claims*"
+      "Resource": [
+  "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/db/claims*",
+  "arn:aws:secretsmanager:us-east-1:000000000000:secret:g27/jwt-key*"
+]
     },
     {
       "Sid": "WriteOwnLogsOnly",

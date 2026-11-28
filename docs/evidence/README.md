@@ -13,3 +13,8 @@
 | 9 | Role check | A manager token on an employee-only route | 403 FORBIDDEN | Pass | test-09-wrong-role-403.png |
 | 10 | Token integrity | A token with a changed signature | 401 Invalid or expired token | Pass | test-10-tampered-token-401.png |
 | 11 | Claims connects to Neon as its own limited user | Read the secret from Secrets Manager and ran a query | Connected as g27_claims | Pass | test-11-neon-connection-g27-claims.png |
+| 12 | Employee lists own claims through API Gateway → Lambda (200); key read from Secrets Manager | test-12-claims-list-via-gateway.png |
+| 13 | No token → 401, rejected by the Lambda login check | test-13-no-token-via-gateway.png |
+| 14 | Finance token on an employee route → 403 | test-14-wrong-role-via-gateway.png |
+| 15 | Tampered token → 401 | test-15-tampered-token-via-gateway.png |
+| 16 | `/api/issues` not in the gateway allow-list → 404 from the gateway itself | test-16-route-not-allowed-via-gateway.png |
