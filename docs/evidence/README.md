@@ -24,3 +24,9 @@
 | 20 | The receipt is present in the private bucket g27-claims-receipts under receipts/<user>/<claim>/ | test-20-receipt-in-bucket.png |
 | 21 | A program renamed as a receipt is rejected (type decided by file content, not name) | test-21-receipt-fake-file-rejected.png |
 | 22 | A path-trick user ID (../emp-2) is rejected, so users cannot write outside their own folder | test-22-receipt-bad-id-rejected.png |
+| 23 | Claim rules calculated on the server: totals, over-limit flag, weekend flag; client-sent totals ignored; bad category, amount, date, currency rejected | test-23a-claim-rules.png, test-23b-claim-rules.png |
+| 24 | Employee lists own claims through API Gateway → Lambda → Neon (real database, 200) | test-24-claims-list-neon-via-gateway.png |
+| 25 | Employee creates a draft claim through API Gateway → Lambda → Neon (201); totals calculated on the server | test-25-claim-created-via-gateway.png |
+| 26 | Another employee requests someone else's claim through the gateway → 404 (same answer as a claim that does not exist) | test-26-other-employee-404-via-gateway.png |
+| 27 | A manager token on the employee claims route → 403 | test-27-manager-403-via-gateway.png |
+| 28 | Control: the owner reads their own claim → 200 (proves test 26 is an ownership block) | test-28-owner-reads-own-claim.png |
