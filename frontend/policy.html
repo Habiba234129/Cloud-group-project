@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Category limits | G27 Expense Claims</title>
+  <link rel="stylesheet" href="css/approvals.css">
+</head>
+<body>
+  <nav>
+    <a href="claims.html">My claims</a>
+    <a href="approvals.html">Approvals</a>
+    <a href="policy.html">Category limits</a>
+    <span class="spacer"></span>
+    <button id="bell" type="button">🔔 <span id="bell-count">0</span></button>
+    <ul id="bell-list" class="hidden"></ul>
+  </nav>
+  <main>
+    <h1>Category limits</h1>
+    <p id="note"></p>
+    <div id="msg" class="msg"></div>
+    <table>
+      <thead><tr><th>Category</th><th>Max amount (EGP)</th><th></th></tr></thead>
+      <tbody id="cats"></tbody>
+    </table>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/policy.js"></script>
+</body>
+</html>

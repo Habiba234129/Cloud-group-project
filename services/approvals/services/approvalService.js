@@ -88,7 +88,8 @@ WHERE c.status ='submitted' AND c.routing ='standard' AND c.current_approver_id 
 ORDER BY c.submitted_at`:
 `SELECT c.id, c.title, u.name AS employee, c.amount_egp, c.policy_flag, c.round,c.status
 FROM claims c JOIN users_public u ON u.id = c.employee_id
-WHERE (c.status ='manager_approved' OR (c.status ='submitted' AND c.routing ='finance_only'))
+WHERE (c.status IN ('manager_approved','finance_approved') OR (c.status ='submitted' AND c.routing = 'finance_only'))
+approved') OR (c.status ='submitted' AND c.routing = 'finance_only'))
 AND c.employee_id <> $1 ORDER BY c.submitted_at` ;
 return (await pool.query(sql, [user.id])).rows;
 }
