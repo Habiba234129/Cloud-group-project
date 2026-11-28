@@ -1,68 +1,40 @@
 const store = require('../services/claimStore');
+const { buildDraft } = require('../services/claimRules');
 
-const CATEGORIES = ['travel', 'meals', 'accommodation', 'equipment', 'other'];
-const round2 = (n) => Math.round(n * 100) / 100;
-
-function bad(res, message) {
-  return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message } });
+function fail(res, error) {
+  console.error('claims error:', error.message);
+  return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected server error occurred.' } });
 }
 
-exports.create = (req, res) => {
-  const { title, category, items } = req.body;
-  if (typeof title !== 'string' || !title.trim() || title.length > 120) {
-    return bad(res, 'Title is required (max 120 characters).');
-  }
-  if (!CATEGORIES.includes(category)) return bad(res, 'Invalid category.');
-  if (!Array.isArray(items) || items.length < 1 || items.length > 50) {
-    return bad(res, 'A claim needs 1 to 50 items.');
-  }
+async function listMine(req, res) {
+  try {
+    res.json({ claims: await store.listMine(req.user.id) });
+  } catch (error) { fail(res, error); }
+}
 
-  const clean = [];
-  for (const it of items) {
-    const amount = Number(it.amount);
-    if (typeof it.description !== 'string' || !it.description.trim()) {
-      return bad(res, 'Each item needs a description.');
+async function create(req, res) {
+  try {
+    const body = req.body || {};
+    // Foreign currencies need the FX function; that is wired in the next step.
+    if (body.currency !== undefined && body.currency !== 'EGP') {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Only EGP claims are supported for now.' } });
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(it.expenseDate || '')) {
-      return bad(res, 'Each item needs an expenseDate like 2026-11-27.');
+    const categories = await store.listCategories();
+    const result = buildDraft(body, categories, 1);
+    if (!result.ok) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid claim.', details: result.errors } });
     }
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
-      return bad(res, 'Each item needs a valid amount.');
-    }
-    if ((it.currency || 'EGP') !== 'EGP') {
-      return bad(res, 'Only EGP is supported for now.');
-    }
-    clean.push({
-      description: it.description.trim(),
-      expenseDate: it.expenseDate,
-      amount: round2(amount),
-      currency: 'EGP',
-      amountEgp: round2(amount)
-    });
-  }
+    const id = await store.createDraft(req.user.id, result.claim, result.items);
+    return res.status(201).json({ claim: await store.getMine(req.user.id, id) });
+  } catch (error) { fail(res, error); }
+}
 
-  // The server calculates the total. Any total, status or employeeId
-  // sent by the browser is ignored.
-  const totalEgp = round2(clean.reduce((sum, i) => sum + i.amountEgp, 0));
-  const claim = store.create({
-    employeeId: req.user.id,
-    title: title.trim(),
-    category,
-    items: clean,
-    totalEgp
-  });
-  return res.status(201).json(claim);
-};
+async function getOne(req, res) {
+  try {
+    const claim = await store.getMine(req.user.id, req.params.id);
+    if (!claim) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Claim not found.' } });
+    return res.json({ claim });
+  } catch (error) { fail(res, error); }
+}
 
-exports.listMine = (req, res) => {
-  res.json({ claims: store.listByEmployee(req.user.id) });
-};
-
-exports.getOne = (req, res) => {
-  const claim = store.getById(req.params.id);
-  // Ownership check. Someone else's claim looks the same as a missing one.
-  if (!claim || claim.employeeId !== req.user.id) {
-    return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Claim not found.' } });
-  }
-  return res.json(claim);
-};
+module.exports = { listMine, create, getOne };

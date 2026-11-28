@@ -1,14 +1,13 @@
 const express = require('express');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const claims = require('../controllers/claims');
+const { listMine, create, getOne } = require('../controllers/claims');
 
 const router = express.Router();
 
-// Every route here needs a valid login AND the employee role
+// Every claims route needs a login and the employee role.
 router.use(requireAuth, requireRole('employee'));
-
-router.get('/', claims.listMine);
-router.post('/', claims.create);
-router.get('/:id', claims.getOne);
+router.get('/', listMine);
+router.post('/', create);
+router.get('/:id', getOne);
 
 module.exports = router;
