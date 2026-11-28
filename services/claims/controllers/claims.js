@@ -1,6 +1,6 @@
 const store = require('../services/claimStore');
-const receiptClient = require('../services/receiptClient');
 const audit = require('../services/audit');
+const receiptClient = require('../services/receiptClient');
 const { buildDraft, CURRENCIES } = require('../services/claimRules');
 const { getRate } = require('../services/fxClient');
 
@@ -15,37 +15,67 @@ async function listMine(req, res) {
   } catch (error) { fail(res, error); }
 }
 
+// Shared by create and edit: gets the exchange rate, validates, and calculates everything on the server.
+async function prepare(body) {
+  const currency = body.currency === undefined ? 'EGP' : body.currency;
+  let rate = 1;
+  let fx = null;
+  if (currency !== 'EGP' && CURRENCIES.includes(currency)) {
+    try {
+      fx = await getRate(currency);
+      rate = fx.rate;
+    } catch (error) {
+      console.error('fx error:', error.message);
+      return { status: 503, error: { code: 'FX_UNAVAILABLE', message: 'Exchange rate is not available right now.' } };
+    }
+  }
+  const categories = await store.listCategories();
+  const result = buildDraft(body, categories, rate);
+  if (!result.ok) {
+    return { status: 400, error: { code: 'VALIDATION_ERROR', message: 'Invalid claim.', details: result.errors } };
+  }
+  if (fx) {
+    result.claim.fxSource = fx.source;
+    result.claim.fxRateDate = new Date().toISOString().slice(0, 10);
+  }
+  return { result };
+}
+
 async function create(req, res) {
   try {
-    const body = req.body || {};
-    const currency = body.currency === undefined ? 'EGP' : body.currency;
-
-    // Foreign currency: ask the FX function for the rate. EGP needs no conversion.
-    let rate = 1;
-    let fx = null;
-    if (currency !== 'EGP' && CURRENCIES.includes(currency)) {
-      try {
-        fx = await getRate(currency);
-        rate = fx.rate;
-      } catch (error) {
-        console.error('fx error:', error.message);
-        return res.status(503).json({ error: { code: 'FX_UNAVAILABLE', message: 'Exchange rate is not available right now.' } });
-      }
-    }
-
-    const categories = await store.listCategories();
-    const result = buildDraft(body, categories, rate);
-    if (!result.ok) {
-      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid claim.', details: result.errors } });
-    }
-    if (fx) {
-      result.claim.fxSource = fx.source;
-      result.claim.fxRateDate = new Date().toISOString().slice(0, 10);
-    }
-
-    const id = await store.createDraft(req.user.id, result.claim, result.items);
+    const prepared = await prepare(req.body || {});
+    if (prepared.error) return res.status(prepared.status).json({ error: prepared.error });
+    const id = await store.createDraft(req.user.id, prepared.result.claim, prepared.result.items);
     await audit.record(req.user.id, 'claim.create', id);
     return res.status(201).json({ claim: await store.getMine(req.user.id, id) });
+  } catch (error) { fail(res, error); }
+}
+
+async function edit(req, res) {
+  try {
+    const current = await store.getMine(req.user.id, req.params.id);
+    if (!current) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Claim not found.' } });
+    if (!['draft', 'returned'].includes(current.status)) {
+      return res.status(409).json({ error: { code: 'WRONG_STATE', message: 'Only a draft or returned claim can be edited.' } });
+    }
+    const prepared = await prepare(req.body || {});
+    if (prepared.error) return res.status(prepared.status).json({ error: prepared.error });
+
+    let applied;
+    try {
+      applied = await store.replaceDraft(req.user.id, current.id, prepared.result.claim, prepared.result.items);
+    } catch (error) {
+      // An item that already has a review attached cannot be replaced.
+      if (error.code === '23503') {
+        return res.status(409).json({ error: { code: 'ITEMS_LOCKED', message: 'Items that were already reviewed cannot be replaced.' } });
+      }
+      throw error;
+    }
+    if (!applied) {
+      return res.status(409).json({ error: { code: 'WRONG_STATE', message: 'This claim can no longer be edited.' } });
+    }
+    await audit.record(req.user.id, 'claim.edit', current.id);
+    return res.json({ claim: await store.getMine(req.user.id, current.id) });
   } catch (error) { fail(res, error); }
 }
 
@@ -83,6 +113,7 @@ async function withdraw(req, res) {
     return await answer(req, res, await store.withdrawMine(req.user.id, req.params.id), 'withdrawn', 'claim.withdraw');
   } catch (error) { fail(res, error); }
 }
+
 const REASON_STATUS = { FILE_TOO_LARGE: 413, UNSUPPORTED_FILE_TYPE: 415, EMPTY_FILE: 400, BAD_ID: 400 };
 
 async function uploadReceipt(req, res) {
@@ -126,6 +157,7 @@ async function listReceipts(req, res) {
     return res.json({ receipts });
   } catch (error) { fail(res, error); }
 }
+
 async function categories(req, res) {
   try {
     const rows = await store.listCategories();
@@ -134,4 +166,5 @@ async function categories(req, res) {
     });
   } catch (error) { fail(res, error); }
 }
-module.exports = { listMine, create, getOne, submit, withdraw, uploadReceipt, listReceipts, categories };
+
+module.exports = { listMine, create, edit, getOne, submit, withdraw, uploadReceipt, listReceipts, categories };

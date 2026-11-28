@@ -118,4 +118,31 @@ async function listReceipts(employeeId, claimId) {
   return sql`SELECT id, mime_type, size_bytes, sha256, uploaded_at
              FROM receipts WHERE claim_id = ${claimId} ORDER BY uploaded_at`;
 }
-module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine, addReceipt, listReceipts };
+// Replaces a claim's title, currency, totals and items in ONE transaction.
+// Every statement re-checks owner and state; the first one locks the claim row.
+// Returns true when the edit was applied, false when the claim is not editable (or not the employee's).
+async function replaceDraft(employeeId, claimId, claim, items) {
+  if (!UUID.test(String(claimId))) return false;
+  const sql = await getSql();
+  const results = await sql.transaction([
+    sql`UPDATE claims
+        SET title = ${claim.title}, currency = ${claim.currency}, total_amount = ${claim.totalAmount},
+            fx_rate = ${claim.fxRate}, fx_rate_date = ${claim.fxRateDate ?? null}, fx_source = ${claim.fxSource ?? null},
+            amount_egp = ${claim.amountEgp}, policy_flag = ${claim.policyFlag},
+            over_limit_total = ${claim.overLimitTotal}, updated_at = now()
+        WHERE id = ${claimId} AND employee_id = ${employeeId} AND status IN ('draft', 'returned')
+        RETURNING id`,
+    sql`DELETE FROM claim_items
+        WHERE claim_id = ${claimId}
+          AND EXISTS (SELECT 1 FROM claims WHERE id = ${claimId} AND employee_id = ${employeeId}
+                      AND status IN ('draft', 'returned'))`,
+    ...items.map((it) => sql`INSERT INTO claim_items
+          (claim_id, category_id, description, expense_date, amount, amount_egp, over_limit, date_flag)
+        SELECT ${claimId}::uuid, ${it.categoryId}::uuid, ${it.description}::text, ${it.expenseDate}::date,
+               ${it.amount}::numeric, ${it.amountEgp}::numeric, ${it.overLimit}::boolean, ${it.dateFlag}::text
+        WHERE EXISTS (SELECT 1 FROM claims WHERE id = ${claimId} AND employee_id = ${employeeId}
+                      AND status IN ('draft', 'returned'))`)
+  ]);
+  return results[0].length === 1;
+}
+module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine, addReceipt, listReceipts, replaceDraft };
