@@ -16,6 +16,12 @@
       "Action": ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:UpdateItem"],
       "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/g27-claims-idempotency"
     },
+        {
+      "Sid": "AuditTablePutOnly",
+      "Effect": "Allow",
+      "Action": "dynamodb:PutItem",
+      "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/g27-claims-audit"
+    },
     {
       "Sid": "CallFxReceiptAndApprovalsFunctionsOnly",
       "Effect": "Allow",
