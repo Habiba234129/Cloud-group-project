@@ -19,3 +19,8 @@
 | 15 | Tampered token → 401 | test-15-tampered-token-via-gateway.png |
 | 16 | `/api/issues` not in the gateway allow-list → 404 from the gateway itself | test-16-route-not-allowed-via-gateway.png |
 | 17 | FX function g27-claims-fx-fn: USD rate served from the 24h DynamoDB cache; unsupported currency rejected | test-17-fx-function.png |
+| 18 | Receipt check: only real PDF/PNG/JPEG accepted (by file content, not name), max 2 MB, SHA-256 computed; fake and oversized files rejected | test-18-receipt-validation.png |
+| 19 | Receipt function g27-claims-receipt-fn stores a valid PDF privately in S3 and returns its SHA-256 | test-19-receipt-stored.png |
+| 20 | The receipt is present in the private bucket g27-claims-receipts under receipts/<user>/<claim>/ | test-20-receipt-in-bucket.png |
+| 21 | A program renamed as a receipt is rejected (type decided by file content, not name) | test-21-receipt-fake-file-rejected.png |
+| 22 | A path-trick user ID (../emp-2) is rejected, so users cannot write outside their own folder | test-22-receipt-bad-id-rejected.png |
