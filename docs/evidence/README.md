@@ -18,3 +18,4 @@
 | 14 | Finance token on an employee route → 403 | test-14-wrong-role-via-gateway.png |
 | 15 | Tampered token → 401 | test-15-tampered-token-via-gateway.png |
 | 16 | `/api/issues` not in the gateway allow-list → 404 from the gateway itself | test-16-route-not-allowed-via-gateway.png |
+| 17 | FX function g27-claims-fx-fn: USD rate served from the 24h DynamoDB cache; unsupported currency rejected | test-17-fx-function.png |
