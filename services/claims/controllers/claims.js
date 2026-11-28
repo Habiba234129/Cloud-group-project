@@ -54,4 +54,30 @@ async function getOne(req, res) {
   } catch (error) { fail(res, error); }
 }
 
-module.exports = { listMine, create, getOne };
+// Shared answer for submit/withdraw outcomes.
+async function answer(req, res, outcome, action) {
+  if (outcome.result === 'not_found') {
+    return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Claim not found.' } });
+  }
+  if (outcome.result === 'no_items') {
+    return res.status(409).json({ error: { code: 'NO_ITEMS', message: 'Add at least one item before submitting.' } });
+  }
+  if (outcome.result === 'wrong_state') {
+    return res.status(409).json({ error: { code: 'WRONG_STATE', message: `A claim with status "${outcome.status}" cannot be ${action}.` } });
+  }
+  return res.json({ claim: await store.getMine(req.user.id, req.params.id) });
+}
+
+async function submit(req, res) {
+  try {
+    return await answer(req, res, await store.submitMine(req.user.id, req.params.id), 'submitted');
+  } catch (error) { fail(res, error); }
+}
+
+async function withdraw(req, res) {
+  try {
+    return await answer(req, res, await store.withdrawMine(req.user.id, req.params.id), 'withdrawn');
+  } catch (error) { fail(res, error); }
+}
+
+module.exports = { listMine, create, getOne, submit, withdraw };

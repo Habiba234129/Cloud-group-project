@@ -34,3 +34,8 @@
 | 30 | API Gateway has two integrations: read function for GET, write function for POST | test-30-two-functions-behind-gateway.png |
 | 31 | USD claim through the gateway: write function calls the FX function; rate, date and source stored; amount converted to EGP | test-31-usd-claim-fx-via-gateway.png |
 | 32 | Unsupported currency (XYZ) rejected with 400 before any conversion | test-32-unsupported-currency-400.png |
+| 33 | Submitting a claim with no items is refused: 409 NO_ITEMS | test-33-submit-empty-claim-409.png |
+| 34 | Owner submits a draft claim: status submitted, routing and submit time set by the server | test-34-claim-submitted.png |
+| 35 | Submitting the same claim twice is refused: 409 WRONG_STATE (no double submit) | test-35-double-submit-409.png |
+| 36 | Another employee tries to withdraw someone else's claim: 404 | test-36-other-employee-withdraw-404.png |
+| 37 | Owner withdraws a submitted claim: status withdrawn | test-37-claim-withdrawn.png |
