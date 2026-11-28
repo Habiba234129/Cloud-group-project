@@ -32,3 +32,5 @@
 | 28 | Control: the owner reads their own claim → 200 (proves test 26 is an ownership block) | test-28-owner-reads-own-claim.png |
 | 29 | POST /api/claims is now handled by the separate write function (own role) → 201 | test-29-write-fn-creates-claim.png |
 | 30 | API Gateway has two integrations: read function for GET, write function for POST | test-30-two-functions-behind-gateway.png |
+| 31 | USD claim through the gateway: write function calls the FX function; rate, date and source stored; amount converted to EGP | test-31-usd-claim-fx-via-gateway.png |
+| 32 | Unsupported currency (XYZ) rejected with 400 before any conversion | test-32-unsupported-currency-400.png |

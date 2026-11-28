@@ -15,10 +15,12 @@ async function createDraft(employeeId, claim, items) {
   const claimId = crypto.randomUUID();
   await sql.transaction([
     sql`INSERT INTO claims
-          (id, employee_id, title, currency, total_amount, fx_rate, amount_egp, policy_flag, over_limit_total)
+          (id, employee_id, title, currency, total_amount, fx_rate, fx_rate_date, fx_source,
+           amount_egp, policy_flag, over_limit_total)
         VALUES
           (${claimId}, ${employeeId}, ${claim.title}, ${claim.currency}, ${claim.totalAmount},
-           ${claim.fxRate}, ${claim.amountEgp}, ${claim.policyFlag}, ${claim.overLimitTotal})`,
+           ${claim.fxRate}, ${claim.fxRateDate ?? null}, ${claim.fxSource ?? null},
+           ${claim.amountEgp}, ${claim.policyFlag}, ${claim.overLimitTotal})`,
     ...items.map((it) => sql`INSERT INTO claim_items
           (claim_id, category_id, description, expense_date, amount, amount_egp, over_limit, date_flag)
         VALUES
@@ -27,6 +29,7 @@ async function createDraft(employeeId, claim, items) {
   ]);
   return claimId;
 }
+
 
 async function listMine(employeeId) {
   const sql = await getSql();
@@ -38,7 +41,8 @@ async function listMine(employeeId) {
 async function getMine(employeeId, claimId) {
   if (!UUID.test(String(claimId))) return null;
   const sql = await getSql();
-  const rows = await sql`SELECT id, title, currency, total_amount, fx_rate, amount_egp, policy_flag,
+  const rows = await sql`SELECT id, title, currency, total_amount, fx_rate, fx_rate_date::text AS fx_rate_date,
+                                fx_source, amount_egp, policy_flag,
                                 over_limit_total, status, routing, round, created_at, updated_at
                          FROM claims WHERE id = ${claimId} AND employee_id = ${employeeId}`;
   if (!rows.length) return null;
