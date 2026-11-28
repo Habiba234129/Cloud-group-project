@@ -27,7 +27,7 @@ app.use(cors({
 }));
 
 // Parse JSON bodies
-app.use(express.json());
+app.use(express.json({ limit: '3mb' }));
 
 // Lab 7: some API Gateway emulators hand Lambda the body as raw bytes or base64 text
 // (for example for PATCH). serverless-http then leaves it as a Buffer/string that

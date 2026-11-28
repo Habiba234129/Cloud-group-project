@@ -43,3 +43,8 @@
 | 39 | Same request and key repeated: same claim returned with idempotent-replay header, no second claim created | test-39-idempotent-replay.png |
 | 40 | Audit trail: one tamper-resistant DynamoDB record per action (who, what, which claim, when); replays add nothing | test-40-audit-trail.png |
 | 41 | Submit repeated with the same key returns the first answer (200), not an error; submitted once | test-41-submit-replay-same-answer.png |
+| 42 | Receipt uploaded through API Gateway → write function → receipt function → S3, recorded in Neon with SHA-256 | test-42-receipt-uploaded-via-api.png |
+| 43 | Owner lists the receipts of their claim | test-43-receipt-list.png |
+| 44 | A program renamed as a receipt is rejected with 415 | test-44-fake-receipt-415.png |
+| 45 | Another employee cannot upload to someone else's claim: 404 | test-45-other-employee-receipt-404.png |
+| 46 | The rejected upload stored nothing: the claim ownership check runs before the file is stored | test-46-bucket-no-stray-files.png |

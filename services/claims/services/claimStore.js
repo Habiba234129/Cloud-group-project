@@ -92,5 +92,30 @@ async function withdrawMine(employeeId, claimId) {
   if (!claim) return { result: 'not_found' };
   return { result: 'wrong_state', status: claim.status };
 }
+const MAX_RECEIPTS = 5;
 
-module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine };
+// Records a receipt for a claim, but only if the claim belongs to the employee, is still editable,
+// and has fewer than 5 receipts. One statement, so the checks and the insert cannot be split apart.
+async function addReceipt(employeeId, claimId, file) {
+  if (!UUID.test(String(claimId))) return null;
+  const sql = await getSql();
+  const rows = await sql`INSERT INTO receipts (claim_id, employee_id, s3_key, mime_type, size_bytes, sha256)
+      SELECT ${claimId}::uuid, ${employeeId}::uuid, ${file.key}::text, ${file.mime}::text,
+             ${file.size}::int, ${file.sha256}::text
+      WHERE EXISTS (SELECT 1 FROM claims
+                    WHERE id = ${claimId} AND employee_id = ${employeeId} AND status IN ('draft', 'returned'))
+        AND (SELECT count(*) FROM receipts WHERE claim_id = ${claimId}) < ${MAX_RECEIPTS}
+            RETURNING id, mime_type, size_bytes, sha256, uploaded_at`;
+  return rows[0] || null;
+}
+
+// Returns null when the claim is not the employee's; otherwise the list (possibly empty).
+async function listReceipts(employeeId, claimId) {
+  if (!UUID.test(String(claimId))) return null;
+  const sql = await getSql();
+  const owned = await sql`SELECT id FROM claims WHERE id = ${claimId} AND employee_id = ${employeeId}`;
+  if (!owned.length) return null;
+  return sql`SELECT id, mime_type, size_bytes, sha256, uploaded_at
+             FROM receipts WHERE claim_id = ${claimId} ORDER BY uploaded_at`;
+}
+module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine, addReceipt, listReceipts };
