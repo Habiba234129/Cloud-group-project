@@ -118,7 +118,16 @@ async function listReceipts(employeeId, claimId) {
   return sql`SELECT id, mime_type, size_bytes, sha256, uploaded_at
              FROM receipts WHERE claim_id = ${claimId} ORDER BY uploaded_at`;
 }
-// Replaces a claim's title, currency, totals and items in ONE transaction.
+// One receipt of one claim, only if the claim is the employee's. Otherwise null.
+async function getReceiptMine(employeeId, claimId, receiptId) {
+  if (!UUID.test(String(claimId)) || !UUID.test(String(receiptId))) return null;
+  const sql = await getSql();
+  const rows = await sql`SELECT r.id, r.s3_key, r.mime_type, r.size_bytes, r.sha256
+      FROM receipts r JOIN claims c ON c.id = r.claim_id
+      WHERE r.id = ${receiptId} AND r.claim_id = ${claimId} AND c.employee_id = ${employeeId}`;
+  return rows[0] || null;
+}
+
 // Every statement re-checks owner and state; the first one locks the claim row.
 // Returns true when the edit was applied, false when the claim is not editable (or not the employee's).
 async function replaceDraft(employeeId, claimId, claim, items) {
@@ -145,4 +154,4 @@ async function replaceDraft(employeeId, claimId, claim, items) {
   ]);
   return results[0].length === 1;
 }
-module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine, addReceipt, listReceipts, replaceDraft };
+module.exports = { listCategories, createDraft, listMine, getMine, submitMine, withdrawMine, addReceipt, listReceipts, getReceiptMine, replaceDraft };
